@@ -1,0 +1,64 @@
+{% extends "game/base.html" %}
+{% load static %}
+
+{% block title %}{{ team.name }} — Своя игра{% endblock %}
+
+{% block content %}
+<div class="team-layout">
+    <section class="card game-card"
+             id="game"
+             data-role="team"
+             data-team-id="{{ team.id }}">
+
+        <div class="team-badge" style="--team-color: {{ team.color }}">
+            <span class="dot"></span>
+            <span id="team-name">{{ team.name }}</span>
+        </div>
+
+        <p class="round-label">
+            Раунд №<span id="round-number">0</span>
+            <span class="round-points-tag" id="round-points-display" hidden></span>
+        </p>
+        <div class="status" id="status">Подключение...</div>
+        <div class="timer" id="timer">15</div>
+
+        <div class="progress-track">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div class="winner-box" id="winner-box" hidden>
+            <p id="winner-label">Право ответа</p>
+            <h2 id="winner-name"></h2>
+        </div>
+
+        <button class="answer-button" id="answer-button"
+                type="button" disabled>
+            ОТВЕТ
+        </button>
+
+        <p class="muted hint" id="answer-hint">
+            Нажмите кнопку первым, чтобы получить право ответа.
+        </p>
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="exit-button" type="submit">
+                Выйти из команды
+            </button>
+        </form>
+    </section>
+
+    <section class="card leaderboard-card">
+        <div class="teams-header">
+            <h2>Таблица лидеров</h2>
+        </div>
+        <div id="leaderboard-list">
+            <p class="muted">Подключение...</p>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'game/game.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "game/base.html" %}
+
+{% block content %}
+<div class="columns">
+    <section class="card">
+        <h1>Регистрация команды</h1>
+        <p class="muted">Создайте команду для участия в игре.</p>
+
+        <form method="post" action="{% url 'register' %}">
+            {% csrf_token %}
+
+            <label for="name">Название команды</label>
+            <input id="name" name="name" maxlength="50"
+                   placeholder="Например, Знатоки" required>
+
+            <label for="color">Цвет команды</label>
+            <input id="color" name="color" type="color"
+                   value="#6366f1" required>
+
+            <label for="members">Участники команды</label>
+            <textarea id="members" name="members" rows="4"
+                      maxlength="1000"
+                      placeholder="Иван, Анна, Максим"
+                      required></textarea>
+
+            <button class="button primary" type="submit">
+                Присоединиться к игре
+            </button>
+        </form>
+    </section>
+
+    <section class="card host-card">
+        <h2>Вход ведущего</h2>
+        <p class="muted">
+            Введите пароль для доступа к панели управления.
+        </p>
+
+        <form method="post" action="{% url 'host_login' %}">
+            {% csrf_token %}
+
+            <label for="password">Пароль ведущего</label>
+            <input id="password" name="password"
+                   type="password"
+                   autocomplete="current-password" required>
+
+            <button class="button secondary" type="submit">
+                Войти в панель
+            </button>
+        </form>
+    </section>
+</div>
+{% endblock %}

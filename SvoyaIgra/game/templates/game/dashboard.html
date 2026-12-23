@@ -1,0 +1,124 @@
+{% extends "game/base.html" %}
+{% load static %}
+
+{% block title %}Панель ведущего — Своя игра{% endblock %}
+
+{% block content %}
+<div class="dashboard" id="game" data-role="host">
+    <section class="card game-card">
+        <div class="admin-badge">Панель ведущего</div>
+
+        <p class="round-label">
+            Раунд №<span id="round-number">0</span>
+            <span class="round-points-tag" id="round-points-display" hidden></span>
+        </p>
+
+        <div class="status" id="status">Подключение...</div>
+        <div class="timer" id="timer">15</div>
+
+        <div class="progress-track">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div class="winner-box" id="winner-box" hidden>
+            <p id="winner-label">Отвечает команда</p>
+            <h2 id="winner-name"></h2>
+
+            <div class="judge-controls" id="judge-controls" hidden>
+                <button class="button judge-correct" id="judge-correct"
+                        type="button">
+                    Правильно (+100)
+                </button>
+                <button class="button judge-wrong" id="judge-wrong"
+                        type="button">
+                    Неправильно (−100)
+                </button>
+            </div>
+        </div>
+
+        <div class="points-setup" id="points-setup">
+            <label for="round-points">Баллы за вопрос</label>
+            <div class="points-input-row">
+                <input id="round-points" type="number" min="1" max="100000"
+                       step="10" value="100" required>
+                <div class="points-presets" role="group"
+                     aria-label="Быстрый выбор баллов">
+                    <button class="preset-btn" type="button" data-points="100">100</button>
+                    <button class="preset-btn" type="button" data-points="200">200</button>
+                    <button class="preset-btn" type="button" data-points="300">300</button>
+                    <button class="preset-btn" type="button" data-points="400">400</button>
+                    <button class="preset-btn" type="button" data-points="500">500</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="button primary" id="start-button"
+                    type="button" disabled>
+                Начать раунд
+            </button>
+
+            <button class="button secondary" id="reset-button"
+                    type="button" disabled>
+                Сбросить раунд
+            </button>
+
+            <button class="button danger-outline" id="reset-game-button"
+                    type="button" disabled>
+                Сбросить игру
+            </button>
+        </div>
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="exit-button" type="submit">
+                Выйти из панели
+            </button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="teams-header">
+            <h2>Команды</h2>
+            <span class="count" id="team-count">0</span>
+        </div>
+        <div id="teams-list">
+            <p class="muted">Подключение...</p>
+        </div>
+    </section>
+</div>
+
+<dialog class="modal" id="edit-team-modal">
+    <form class="modal-form" id="edit-team-form">
+        <div class="modal-header">
+            <h3>Редактировать команду</h3>
+            <button class="icon-button" id="edit-team-close"
+                    type="button" aria-label="Закрыть">&times;</button>
+        </div>
+
+        <div class="alert" id="edit-team-error" hidden></div>
+
+        <label for="edit-team-name">Название команды</label>
+        <input id="edit-team-name" name="name" maxlength="50" required>
+
+        <label for="edit-team-members">Участники команды</label>
+        <textarea id="edit-team-members" name="members" rows="4"
+                  maxlength="1000" required></textarea>
+
+        <div class="modal-actions">
+            <button class="button secondary" id="edit-team-cancel"
+                    type="button">
+                Отмена
+            </button>
+            <button class="button primary" id="edit-team-save"
+                    type="submit">
+                Сохранить
+            </button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'game/game.js' %}"></script>
+{% endblock %}

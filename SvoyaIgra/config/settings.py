@@ -1,14 +1,31 @@
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Только для локального запуска. Для публикации замените ключ
-# и храните его в переменной окружения.
-SECRET_KEY = "local-quiz-change-this-key-before-deployment"
-DEBUG = True
 
-# Для простого запуска в доверенной локальной сети.
-ALLOWED_HOSTS = ["*"]
+def _env_bool(name: str, default: bool = False) -> bool:
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ("1", "true", "yes", "on")
+
+
+def _env_list(name: str, default: str = "") -> list[str]:
+    raw = os.environ.get(name, default)
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+# Для публикации задайте DJANGO_SECRET_KEY, DJANGO_DEBUG=False,
+# DJANGO_ALLOWED_HOSTS и DJANGO_CSRF_TRUSTED_ORIGINS в переменных окружения.
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY",
+    "local-quiz-change-this-key-before-deployment",
+)
+DEBUG = _env_bool("DJANGO_DEBUG", default=True)
+
+ALLOWED_HOSTS = _env_list("DJANGO_ALLOWED_HOSTS", default="*")
+CSRF_TRUSTED_ORIGINS = _env_list("DJANGO_CSRF_TRUSTED_ORIGINS", default="")
 
 INSTALLED_APPS = [
     "daphne",
@@ -99,7 +116,14 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+USE_HTTPS = _env_bool("DJANGO_USE_HTTPS", default=False)
+if USE_HTTPS:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 ROUND_DURATION = 15
 HOST_USERNAME = "host"
